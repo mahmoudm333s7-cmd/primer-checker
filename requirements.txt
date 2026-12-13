@@ -1,0 +1,2 @@
+# The primer checker uses Biopython for the nearest-neighbour thermodynamics.
+biopython>=1.80
