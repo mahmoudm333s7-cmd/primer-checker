@@ -62,10 +62,10 @@ def test_overlapping_binding_sites_are_all_counted():
 
 
 def test_overlapping_repeats_make_amplicon_ambiguous():
-    template = "AT" * 40
     forward = "ATATATATAT"
     reverse = "GGGGCCCCAA"
-    # The reverse site is absent, but the forward-site count is still exact.
-    assert find_sites(template, forward) == [
-        (start, start + len(forward) - 1) for start in range(1, 72, 2)
-    ]
+    template = "AT" * 40 + "A" * 20 + reverse_complement(reverse)
+    amplicons = find_amplicons(template, forward, reverse)
+    assert len(amplicons) == 36
+    assert all(amplicon.ambiguous for amplicon in amplicons)
+    assert all(amplicon.forward_sites == 36 for amplicon in amplicons)
