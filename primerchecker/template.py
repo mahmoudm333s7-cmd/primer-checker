@@ -40,7 +40,15 @@ def _pattern(primer):
 
 def find_sites(template, primer):
     """Return every 1-based (start, end) where the primer matches the plus strand."""
-    return [(match.start() + 1, match.end()) for match in _pattern(primer).finditer(template)]
+    pattern = _pattern(primer)
+    # A zero-width lookahead advances by one base, so overlapping matches
+    # are counted instead of being skipped by re.finditer's normal behaviour.
+    lookahead = re.compile(f"(?=({pattern.pattern}))")
+    primer_length = len(primer)
+    return [
+        (match.start() + 1, match.start() + primer_length)
+        for match in lookahead.finditer(template)
+    ]
 
 
 def find_amplicons(template, forward, reverse, min_product=0, max_product=2000):

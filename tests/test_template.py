@@ -49,3 +49,23 @@ def test_a_repeated_binding_site_makes_the_product_ambiguous():
     assert amplicons
     assert amplicons[0].forward_sites == 2
     assert amplicons[0].ambiguous
+
+
+
+def test_overlapping_binding_sites_are_all_counted():
+    template = "AT" * 40
+    primer = "ATATATATAT"
+    sites = find_sites(template, primer)
+    assert len(sites) == 36
+    assert sites[0] == (1, 10)
+    assert sites[-1] == (71, 80)
+
+
+def test_overlapping_repeats_make_amplicon_ambiguous():
+    forward = "ATATATATAT"
+    reverse = "GGGGCCCCAA"
+    template = "AT" * 40 + "A" * 20 + reverse_complement(reverse)
+    amplicons = find_amplicons(template, forward, reverse)
+    assert len(amplicons) == 36
+    assert all(amplicon.ambiguous for amplicon in amplicons)
+    assert all(amplicon.forward_sites == 36 for amplicon in amplicons)
